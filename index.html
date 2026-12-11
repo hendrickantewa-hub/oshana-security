@@ -4,6 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Oshana Security CC | Ongwediva, Namibia</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23f5c800' d='M32 3 6 12v18c0 15.5 10.6 26.3 26 31 15.4-4.7 26-15.5 26-31V12L32 3z'/%3E%3Cpath fill='%23111111' d='M32 10 12 17v13c0 11.8 8 20.4 20 24.3 12-3.9 20-12.5 20-24.3V17L32 10z'/%3E%3Cpath fill='%23f5c800' d='M32 18l3.6 7.4 8.1 1.2-5.9 5.7 1.4 8.1L32 36.6l-7.2 3.8 1.4-8.1-5.9-5.7 8.1-1.2z'/%3E%3C/svg%3E"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,500;0,700;0,800;0,900;1,700&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <style>
@@ -722,7 +723,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-k="0" alt="Oshana Security"/>
       <div class="nav-brand">
         <span class="nav-name">Oshana Security</span>
-        <span class="nav-tag">Professional Security CC</span>
+        <span class="nav-tag">Professional Security Services CC</span>
       </div>
     </div>
     <div class="nav-sp"></div>
@@ -1410,18 +1411,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <h3 style="font-family:var(--disp);font-size:1.4rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin-bottom:.28rem">Send a Message</h3>
         <p style="font-size:.82rem;color:var(--ink2);margin-bottom:1.6rem;font-weight:300">We respond to all enquiries within 24 hours. For emergencies, please call us directly.</p>
         <div class="fg-grid">
-          <div class="fg"><label>Full Name</label><input type="text" placeholder="Your full name"/></div>
-          <div class="fg"><label>Phone Number</label><input type="tel" placeholder="+264 ..."/></div>
+          <div class="fg"><label>Full Name</label><input id="cf-name" type="text" placeholder="Your full name" autocomplete="name"/></div>
+          <div class="fg"><label>Phone Number</label><input id="cf-phone" type="tel" placeholder="+264 ..." autocomplete="tel"/></div>
         </div>
         <div class="fg-grid">
-          <div class="fg"><label>Email Address</label><input type="email" placeholder="your@email.com"/></div>
-          <div class="fg"><label>Town</label><input type="text" placeholder="e.g. Ongwediva"/></div>
+          <div class="fg"><label>Email Address</label><input id="cf-email" type="email" placeholder="your@email.com" autocomplete="email"/></div>
+          <div class="fg"><label>Town</label><input id="cf-town" type="text" placeholder="e.g. Ongwediva"/></div>
         </div>
         <div class="fg"><label>Department</label>
-          <select><option value="">Select...</option><option>Guarding / Armed Response</option><option>Cash in Transit</option><option>Alarm &amp; Technical</option><option>Alarm &amp; CCTV Monitoring</option><option>Firearm Academy &amp; Range</option><option>Gun Shop</option><option>Careers</option><option>CSR Partnership</option><option>General Enquiry</option></select>
+          <select id="cf-dept"><option value="">Select...</option><option>Guarding / Armed Response</option><option>Cash in Transit</option><option>Alarm &amp; Technical</option><option>Alarm &amp; CCTV Monitoring</option><option>Firearm Academy &amp; Range</option><option>Gun Shop</option><option>Careers</option><option>CSR Partnership</option><option>General Enquiry</option></select>
         </div>
-        <div class="fg"><label>Message</label><textarea placeholder="Tell us what you need and we will get back to you within 24 hours..."></textarea></div>
-        <button class="btn btn-y" style="width:100%;margin-top:.3rem" onclick="handleForm(this)">Send Message</button>
+        <div class="fg"><label>Message</label><textarea id="cf-message" placeholder="Tell us what you need and we will get back to you within 24 hours..."></textarea></div>
+        <button type="button" class="btn btn-y" style="width:100%;margin-top:.3rem" onclick="handleForm(this,'email')">Send Message</button>
+        <button type="button" class="btn btn-wa" style="width:100%;margin-top:.6rem" onclick="handleForm(this,'whatsapp')">Send via WhatsApp</button>
+        <p id="cf-status" role="status" aria-live="polite" style="display:none;margin-top:.8rem;font-size:.84rem;line-height:1.5"></p>
       </div>
     </div>
   </section>
@@ -1510,9 +1513,26 @@ function checkReveal(){
 window.addEventListener('scroll', checkReveal, {passive:true});
 document.querySelectorAll('.stab,.svp').forEach(function(t){t.addEventListener('click',function(){scrollToSec(t.dataset.sec)})});
 checkReveal();
-function handleForm(btn){
-  btn.textContent='Sending...';btn.disabled=true;
-  setTimeout(function(){btn.textContent='Message Sent. We will be in touch shortly.';btn.style.background='#27ae60';btn.style.color='#fff';},1400);
+function handleForm(btn, channel){
+  var box=btn.closest('.form-box')||document;
+  var f={name:box.querySelector('#cf-name'),phone:box.querySelector('#cf-phone'),email:box.querySelector('#cf-email'),town:box.querySelector('#cf-town'),dept:box.querySelector('#cf-dept'),message:box.querySelector('#cf-message')};
+  var status=document.getElementById('cf-status');
+  function show(msg,ok){ if(!status) return; status.textContent=msg; status.style.display='block'; status.style.color=ok?'#1e7a43':'#c0392b'; }
+  var v={}; for(var k in f){ v[k]=f[k]?(f[k].value||'').trim():''; }
+  if(!v.name){ show('Please enter your full name.',false); f.name.focus(); return; }
+  if(!v.email){ show('Please enter your email address.',false); f.email.focus(); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)){ show('Please enter a valid email address.',false); f.email.focus(); return; }
+  if(!v.message){ show('Please enter your message.',false); f.message.focus(); return; }
+  var dept=v.dept||'General Enquiry';
+  var subject='Website enquiry: '+dept;
+  var body='Name: '+v.name+'\nPhone: '+(v.phone||'Not provided')+'\nEmail: '+v.email+'\nTown: '+(v.town||'Not provided')+'\nDepartment: '+dept+'\n\nMessage:\n'+v.message;
+  if(channel==='whatsapp'){
+    window.open('https://wa.me/264811292149?text='+encodeURIComponent(subject+'\n\n'+body),'_blank','noopener');
+    show('WhatsApp has opened with your message. Please press send.',true);
+  } else {
+    window.location.href='mailto:info@oshana-security.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    show('Your email app has opened with your message. Please press send.',true);
+  }
 }
 
 /* Home service showcase: auto-rotates until the visitor picks one */
